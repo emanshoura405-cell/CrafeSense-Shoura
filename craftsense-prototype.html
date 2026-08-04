@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CraftSense — مدينة الحرف الصناعية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=Tajawal:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#efe9dc;
+    --paper-dark:#e2d9c4;
+    --plank:#d8cbab;
+    --ink:#2a241b;
+    --ink-soft:#6b5f4c;
+    --carpentry:#a6642c;
+    --carpentry-dk:#7c491d;
+    --manufacturing:#2f6e8e;
+    --manufacturing-dk:#204d66;
+    --mechanical:#6b4f9e;
+    --mechanical-dk:#4d3675;
+    --electronics:#1f8a70;
+    --electronics-dk:#166352;
+    --gold:#d4a32c;
+    --success:#2f8f5b;
+    --danger:#c1432a;
+    --shadow:rgba(35,29,17,.25);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,0) 220px),
+      repeating-linear-gradient(0deg, var(--paper-dark) 0 1px, transparent 1px 44px),
+      repeating-linear-gradient(90deg, var(--paper-dark) 0 1px, transparent 1px 44px),
+      var(--paper);
+    color:var(--ink);
+    font-family:'Tajawal',sans-serif;
+    min-height:100vh;
+    padding:20px 14px 60px;
+  }
+  h1,h2,h3,.display{font-family:'Baloo Bhaijaan 2','Tajawal',sans-serif;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  #app{max-width:920px;margin:0 auto;}
+
+  /* ---------- top bar ---------- */
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap;}
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand .badge{
+    width:46px;height:46px;border-radius:12px;background:var(--gold);
+    display:flex;align-items:center;justify-content:center;font-size:24px;
+    box-shadow:0 3px 0 var(--carpentry-dk);
+  }
+  .brand h1{font-size:22px;margin:0;line-height:1.1;}
+  .brand span{display:block;font-size:12px;color:var(--ink-soft);font-weight:700;letter-spacing:.5px;}
+  .nav-btn{
+    background:var(--ink);color:var(--paper);border:none;border-radius:10px;
+    padding:9px 16px;font-family:'Tajawal';font-weight:700;font-size:13px;cursor:pointer;
+    box-shadow:0 3px 0 #000;transition:transform .08s;
+  }
+  .nav-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #000;}
+  .nav-btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink);box-shadow:none;}
+
+  /* ---------- card shell ---------- */
+  .card{
+    background:#fffdf8;border-radius:18px;padding:26px;
+    box-shadow:0 10px 0 -4px var(--shadow), 0 14px 24px -12px var(--shadow);
+    border:1px solid rgba(0,0,0,.06);
+    position:relative;
+  }
+  .card + .card{margin-top:18px;}
+  .stitch{
+    border:2px dashed rgba(42,36,27,.25);border-radius:14px;padding:18px;
+  }
+
+  /* ---------- home / intro ---------- */
+  .hero{text-align:center;padding:10px 6px 4px;}
+  .hero h2{font-size:30px;margin:6px 0 8px;}
+  .hero p{color:var(--ink-soft);font-size:15px;max-width:560px;margin:0 auto 18px;line-height:1.9;}
+  .hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+  .btn-primary{
+    background:linear-gradient(180deg,#e6b23a,var(--gold));color:#2a1c05;border:none;
+    padding:14px 26px;border-radius:12px;font-family:'Baloo Bhaijaan 2';font-weight:700;font-size:17px;
+    cursor:pointer;box-shadow:0 5px 0 var(--carpentry-dk);transition:transform .08s;
+  }
+  .btn-primary:active{transform:translateY(3px);box-shadow:0 2px 0 var(--carpentry-dk);}
+  .btn-secondary{
+    background:#fff;border:2px solid var(--ink);color:var(--ink);
+    padding:12px 22px;border-radius:12px;font-family:'Baloo Bhaijaan 2';font-weight:700;font-size:16px;cursor:pointer;
+  }
+
+  .field{margin:14px 0;text-align:right;}
+  .field label{display:block;font-weight:700;font-size:13px;margin-bottom:6px;color:var(--ink-soft);}
+  .field input{
+    width:100%;padding:12px 14px;border-radius:10px;border:2px solid var(--paper-dark);
+    font-family:'Tajawal';font-size:15px;background:var(--paper);
+  }
+  .field input:focus{outline:2px solid var(--gold);border-color:var(--gold);}
+  .hint{font-size:12px;color:var(--ink-soft);margin-top:4px;}
+
+  /* ---------- zone grid ---------- */
+  .zone-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6px;}
+  @media (max-width:600px){.zone-grid{grid-template-columns:1fr;}}
+  .zone-plaque{
+    border-radius:16px;padding:18px;cursor:pointer;color:#fff;position:relative;
+    min-height:150px;display:flex;flex-direction:column;justify-content:space-between;
+    box-shadow:0 6px 0 -2px rgba(0,0,0,.35);transition:transform .12s;border:none;text-align:right;
+    font-family:'Tajawal';
+  }
+  .zone-plaque:hover{transform:translateY(-3px);}
+  .zone-plaque .icon{font-size:34px;}
+  .zone-plaque h3{font-family:'Baloo Bhaijaan 2';margin:6px 0 2px;font-size:19px;}
+  .zone-plaque p{margin:0;font-size:12.5px;opacity:.92;line-height:1.6;}
+  .zone-plaque .stamp{
+    position:absolute;left:14px;top:14px;background:rgba(255,255,255,.92);color:var(--success);
+    border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:16px;transform:rotate(-12deg);border:2px solid var(--success);
+  }
+  .z-carpentry{background:linear-gradient(160deg,var(--carpentry),var(--carpentry-dk));}
+  .z-manufacturing{background:linear-gradient(160deg,var(--manufacturing),var(--manufacturing-dk));}
+  .z-mechanical{background:linear-gradient(160deg,var(--mechanical),var(--mechanical-dk));}
+  .z-electronics{background:linear-gradient(160deg,var(--electronics),var(--electronics-dk));}
+
+  /* ---------- zone play ---------- */
+  .zone-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+  .zone-header h2{margin:0;font-size:21px;}
+  .timer-pill{
+    background:var(--ink);color:#fff;border-radius:20px;padding:6px 14px;font-family:'IBM Plex Mono';
+    font-size:13px;font-weight:600;
+  }
+  .instructions{background:var(--paper);border-radius:12px;padding:12px 16px;font-size:13.5px;color:var(--ink-soft);margin-bottom:18px;line-height:1.8;}
+
+  .chip-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px;}
+  .chip{
+    padding:12px 16px;border-radius:12px;background:var(--paper);border:2px solid var(--plank);
+    cursor:pointer;font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px;
+    transition:.12s;
+  }
+  .chip:hover{border-color:var(--gold);}
+  .chip.selected{background:var(--gold);border-color:var(--carpentry-dk);color:#2a1c05;}
+  .chip.placed{opacity:.35;pointer-events:none;}
+
+  .slot-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;}
+  .slot{
+    flex:1;min-width:130px;min-height:64px;border-radius:12px;border:3px dashed var(--plank);
+    display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;
+    font-size:13px;font-weight:700;color:var(--ink-soft);cursor:pointer;background:#fff;
+  }
+  .slot .num{position:absolute;}
+  .slot.filled{border-style:solid;background:var(--paper);color:var(--ink);}
+  .slot-wrap{position:relative;flex:1;min-width:130px;}
+  .slot-wrap .badge-num{
+    position:absolute;top:-9px;right:8px;background:var(--ink);color:#fff;border-radius:50%;
+    width:20px;height:20px;font-size:11px;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono';
+  }
+
+  .confirm-row{display:flex;gap:10px;justify-content:flex-start;margin-top:10px;}
+
+  /* manufacturing */
+  .belt{background:var(--paper);border-radius:14px;padding:22px;text-align:center;margin-bottom:16px;}
+  .belt .item-icon{font-size:56px;display:block;margin-bottom:8px;}
+  .belt .item-label{font-weight:800;font-size:16px;margin-bottom:4px;}
+  .belt .item-tag{font-size:12px;color:var(--ink-soft);}
+  .countdown-track{height:8px;border-radius:4px;background:var(--plank);overflow:hidden;margin:14px auto 0;max-width:340px;}
+  .countdown-fill{height:100%;background:var(--manufacturing);transition:width .1s linear;}
+  .bins{display:flex;gap:10px;margin-top:16px;}
+  .bin{
+    flex:1;padding:14px 8px;border-radius:12px;border:2px solid var(--plank);background:#fff;
+    cursor:pointer;font-weight:800;font-size:14px;text-align:center;transition:.1s;
+  }
+  .bin:hover{border-color:var(--manufacturing);}
+  .bin.reject{border-color:var(--danger);color:var(--danger);}
+  .feedback-flash{margin-top:12px;text-align:center;font-weight:800;font-size:14px;min-height:20px;}
+  .feedback-flash.ok{color:var(--success);}
+  .feedback-flash.bad{color:var(--danger);}
+
+  /* electronics */
+  .match-cols{display:flex;gap:24px;justify-content:space-between;}
+  .match-col{flex:1;display:flex;flex-direction:column;gap:10px;}
+  .match-item{
+    padding:13px 14px;border-radius:12px;border:2px solid var(--plank);background:#fff;
+    cursor:pointer;font-weight:700;font-size:14px;display:flex;align-items:center;gap:10px;
+  }
+  .match-item.selected{border-color:var(--gold);background:#fff7e2;}
+  .match-item.done{opacity:.3;pointer-events:none;}
+  .swatch{width:16px;height:16px;border-radius:4px;display:inline-block;border:1px solid rgba(0,0,0,.25);}
+
+  /* ---------- report ---------- */
+  .stamp-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:12px 0 22px;}
+  .stamp-badge{
+    width:64px;height:64px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-size:22px;border:3px solid;transform:rotate(-6deg);
+  }
+  .stamp-badge span{font-size:9px;font-weight:800;font-family:'Tajawal';transform:rotate(6deg);margin-top:2px;}
+  .stamp-badge.on.carpentry{border-color:var(--carpentry);color:var(--carpentry);background:#fbf0e4;}
+  .stamp-badge.on.manufacturing{border-color:var(--manufacturing);color:var(--manufacturing);background:#e9f3f8;}
+  .stamp-badge.on.mechanical{border-color:var(--mechanical);color:var(--mechanical);background:#f1ecf9;}
+  .stamp-badge.on.electronics{border-color:var(--electronics);color:var(--electronics);background:#e6f6f1;}
+  .stamp-badge.off{border-color:var(--plank);color:var(--plank);background:#fafaf8;}
+
+  .rec-card{
+    background:linear-gradient(135deg,#fff8e8,#fff);border:2px solid var(--gold);border-radius:16px;
+    padding:20px;text-align:center;margin-bottom:22px;
+  }
+  .rec-card .icon{font-size:42px;}
+  .rec-card h3{margin:8px 0 4px;font-size:22px;}
+  .rec-card .confidence{
+    display:inline-block;margin-top:8px;padding:4px 14px;border-radius:20px;font-size:12px;font-weight:800;
+  }
+  .conf-High{background:#e2f3e8;color:var(--success);}
+  .conf-Medium{background:#fdf1dc;color:#a3701a;}
+  .conf-Low{background:#f6e6e2;color:var(--danger);}
+
+  .skill-bars{display:flex;flex-direction:column;gap:12px;margin:6px 0 20px;}
+  .skill-bar-row{display:flex;align-items:center;gap:12px;}
+  .skill-bar-row .label{width:150px;font-size:13px;font-weight:700;flex-shrink:0;}
+  .skill-bar-track{flex:1;height:16px;border-radius:8px;background:var(--paper-dark);overflow:hidden;}
+  .skill-bar-fill{height:100%;border-radius:8px;}
+  .skill-bar-row .val{width:38px;text-align:left;font-family:'IBM Plex Mono';font-size:12px;font-weight:700;}
+
+  .obs-list{margin:0;padding-right:18px;font-size:13.5px;line-height:2;color:var(--ink-soft);}
+  .obs-list li{margin-bottom:4px;}
+
+  /* ---------- dashboard ---------- */
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th,td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--paper-dark);}
+  th{font-family:'Baloo Bhaijaan 2';color:var(--ink-soft);font-size:12px;}
+  .row-actions{display:flex;gap:6px;}
+  .icon-btn{background:none;border:none;cursor:pointer;font-size:15px;padding:4px 8px;border-radius:6px;}
+  .icon-btn:hover{background:var(--paper);}
+  .empty-state{text-align:center;padding:40px 10px;color:var(--ink-soft);}
+  .empty-state .icon{font-size:40px;display:block;margin-bottom:10px;}
+
+  .toolbar{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;}
+  .pill-note{font-size:12px;background:var(--paper);border-radius:10px;padding:8px 12px;color:var(--ink-soft);line-height:1.7;}
+
+  .footer-nav{display:flex;justify-content:space-between;margin-top:20px;}
+  .loading{text-align:center;padding:30px;color:var(--ink-soft);}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ============================= FIREBASE (Realtime Database) — loaded dynamically so the
+   whole game still works even if Firebase fails to load (offline, blocked, file:// context) ============================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyCLsxz1pnEZUfYjFyEICqeBnbDTXTnOfS8",
+  authDomain: "craftsense-a94f8.firebaseapp.com",
+  databaseURL: "https://craftsense-a94f8-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "craftsense-a94f8",
+  storageBucket: "craftsense-a94f8.firebasestorage.app",
+  messagingSenderId: "769496536691",
+  appId: "1:769496536691:web:a8b13b5d71607dc5307c06"
+};
+let rtdb = null, dbRef = null, dbSet = null, dbGet = null, dbRemove = null;
+let firebaseReady = false;
+(async function initFirebase(){
+  try{
+    const appMod = await import("https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js");
+    const dbMod = await import("https://www.gstatic.com/firebasejs/10.13.2/firebase-database.js");
+    const fbApp = appMod.initializeApp(firebaseConfig);
+    rtdb = dbMod.getDatabase(fbApp);
+    dbRef = dbMod.ref; dbSet = dbMod.set; dbGet = dbMod.get; dbRemove = dbMod.remove;
+    firebaseReady = true;
+  }catch(e){
+    console.error('تعذر تحميل قاعدة البيانات الأونلاين — سيتم الاعتماد على التخزين المحلي فقط', e);
+    firebaseReady = false;
+  }
+})();
+
+/* ============================= DATA ============================= */
+const CARPENTRY_STEPS = [
+  {id:'cut', label:'قص الخشب حسب المقاس', icon:'🪵'},
+  {id:'sand', label:'صنفرة الحواف', icon:'✨'},
+  {id:'assemble', label:'تجميع الأجزاء بالمسامير', icon:'🔩'},
+  {id:'finish', label:'الطلاء والتشطيب النهائي', icon:'🎨'}
+];
+const CARPENTRY_ORDER = ['cut','sand','assemble','finish'];
+
+const MECH_STEPS = [
+  {id:'base', label:'تثبيت القاعدة', icon:'⚙️'},
+  {id:'bolt', label:'إدخال المسمار اللولبي', icon:'🔧'},
+  {id:'tighten', label:'الشد بالمفتاح', icon:'🛠️'},
+  {id:'test', label:'اختبار الدوران', icon:'🔄'},
+  {id:'check', label:'الفحص النهائي', icon:'✅'}
+];
+const MECH_ORDER = ['base','bolt','tighten','test','check'];
+
+const MANU_ITEMS = [
+  {label:'لوح خشبي', icon:'🪵', bin:'wood'},
+  {label:'برغي معدني', icon:'🔩', bin:'metal'},
+  {label:'لوح خشبي متشقق', icon:'🪵', icon2:'⚠️', bin:'reject', defective:true},
+  {label:'صفيحة معدنية', icon:'🧲', bin:'metal'},
+  {label:'قطعة خشب مثالية', icon:'🪵', bin:'wood'},
+  {label:'مسمار مثنِي', icon:'🔩', icon2:'⚠️', bin:'reject', defective:true},
+  {label:'صندوق خشبي', icon:'📦', bin:'wood'},
+  {label:'دبوس معدني صدئ', icon:'🧲', icon2:'⚠️', bin:'reject', defective:true},
+  {label:'قضيب معدني', icon:'🧲', bin:'metal'}
+];
+
+const ELEC_COMPONENTS = [
+  {id:'battery', label:'بطارية', icon:'🔋', color:'#c1432a', colorName:'الطرف الأحمر'},
+  {id:'led', label:'مصباح LED', icon:'💡', color:'#d4a32c', colorName:'الطرف الأصفر'},
+  {id:'switch', label:'مفتاح تشغيل', icon:'🔘', color:'#2f6e8e', colorName:'الطرف الأزرق'},
+  {id:'resistor', label:'مقاومة', icon:'🧿', color:'#1f8a70', colorName:'الطرف الأخضر'}
+];
+
+const TRACKS = {
+  fineMotor:{name:'النجارة والأشغال الخشبية', icon:'🪚', desc:'مهاراتك في الدقة اليدوية والتحكم الحركي الدقيق قوية — مناسبة لأعمال النجارة والحرف اليدوية الدقيقة.'},
+  planning:{name:'التجميع الميكانيكي والهندسة الصناعية', icon:'🔧', desc:'قدرتك على التخطيط وترتيب الخطوات بالتسلسل الصحيح تناسب أعمال التجميع الميكانيكي والتصنيع.'},
+  attention:{name:'التصنيع ومراقبة الجودة', icon:'🏭', desc:'انتباهك العالي للتفاصيل واكتشاف الأخطاء يناسب أعمال مراقبة الجودة وخطوط الإنتاج.'},
+  logic:{name:'الإلكترونيات وصيانة الأجهزة', icon:'🔌', desc:'تفكيرك المنطقي وقدرتك على الربط بين الأسباب والنتائج يناسب مجال الإلكترونيات والصيانة الفنية.'},
+  problemSolving:{name:'الصيانة الفنية وحل الأعطال', icon:'🧩', desc:'قدرتك على اكتشاف الأخطاء وتصحيحها بسرعة تناسب أعمال الصيانة الفنية العامة.'}
+};
+
+const ZONES = [
+  {id:'carpentry', name:'ورشة النجارة', icon:'🪚', cls:'z-carpentry', desc:'رتّب خطوات تصنيع قطعة خشبية'},
+  {id:'manufacturing', name:'خط الإنتاج', icon:'🏭', cls:'z-manufacturing', desc:'افرز المنتجات على الخط الناقل'},
+  {id:'mechanical', name:'التجميع الميكانيكي', icon:'🔧', cls:'z-mechanical', desc:'جمّع الأجزاء الميكانيكية بالترتيب'},
+  {id:'electronics', name:'ورشة الإلكترونيات', icon:'🔌', cls:'z-electronics', desc:'وصّل المكونات بالأطراف الصحيحة'}
+];
+
+/* ============================= STATE ============================= */
+const RESEARCHER_PIN = '2468'; // غيّري هذا الرقم بأي كود سري تختارينه
+let state = {
+  screen:'home',       // home | setup | zoneMap | play | report | dashboardGate | dashboard | detail
+  session:null,        // {code, age, startedAt, id}
+  results:{carpentry:null, manufacturing:null, mechanical:null, electronics:null},
+  play:{},             // transient in-round state
+  dashSessions:null,
+  dashLoading:false,
+  dashUnlocked:false,
+  savingNote:null,
+  saveError:null
+};
+
+function goto(screen){ state.screen = screen; render(); }
+function stopManuTimer(){ if(state.play && state.play.timerId){ clearInterval(state.play.timerId); state.play.timerId=null; } }
+
+/* ============================= STORAGE HELPERS ============================= */
+const LS_PREFIX = 'craftsense_sessions_';
+
+function lsSet(key, value){
+  try{ localStorage.setItem(LS_PREFIX+key, value); return true; }catch(e){ return false; }
+}
+function lsGetAllKeys(){
+  const keys = [];
+  try{
+    for(let i=0;i<localStorage.length;i++){
+      const k = localStorage.key(i);
+      if(k && k.indexOf(LS_PREFIX)===0) keys.push(k.slice(LS_PREFIX.length));
+    }
+  }catch(e){}
+  return keys;
+}
+function lsGet(key){
+  try{ return localStorage.getItem(LS_PREFIX+key); }catch(e){ return null; }
+}
+function lsDelete(key){
+  try{ localStorage.removeItem(LS_PREFIX+key); }catch(e){}
+}
+
+async function saveSession(){
+  if(!state.session) return false;
+  const record = {
+    id: state.session.id,
+    code: state.session.code,
+    age: state.session.age,
+    startedAt: state.session.startedAt,
+    updatedAt: new Date().toISOString(),
+    results: state.results
+  };
+  const key = 'sessions:'+state.session.id;
+
+  // 1) always write to this browser's local storage first — guaranteed, works offline, no dependency
+  const localOk = lsSet(key, JSON.stringify(record));
+
+  // 2) also write to Firebase Realtime Database — this is what lets any device, anywhere, reach one shared report
+  let cloudOk = false;
+  if(rtdb){
+    try{
+      await dbSet(dbRef(rtdb, 'sessions/'+state.session.id), record);
+      cloudOk = true;
+    }catch(e){
+      console.error('تعذر الحفظ في قاعدة البيانات', e);
+    }
+  }
+
+  if(localOk || cloudOk){
+    state.saveError = null;
+    state.lastSaveMode = cloudOk ? 'cloud' : 'local';
+    return true;
+  } else {
+    state.saveError = 'تعذّر حفظ الجلسة. جرّبي زر "⬇️ تنزيل نتيجتي" في شاشة التقرير كبديل مضمون.';
+    return false;
+  }
+}
+
+async function loadAllSessions(){
+  state.dashLoading = true; render();
+  const merged = {}; // key -> {key, data}
+
+  // local storage entries (this device)
+  lsGetAllKeys().forEach(k=>{
+    try{
+      const raw = lsGet(k);
+      if(raw) merged['sessions:'+k] = {key:'sessions:'+k, data:JSON.parse(raw)};
+    }catch(e){}
+  });
+
+  // shared cloud entries (any device that saved successfully) — this is the central pilot pool
+  if(rtdb){
+    try{
+      const snap = await dbGet(dbRef(rtdb, 'sessions'));
+      if(snap.exists()){
+        const val = snap.val();
+        Object.keys(val).forEach(id=>{
+          merged['sessions:'+id] = {key:'sessions:'+id, data: val[id]};
+        });
+      }
+    }catch(e){
+      console.error('تعذر تحميل قاعدة البيانات', e);
+    }
+  }
+
+  const items = Object.values(merged);
+  items.sort((a,b)=> (b.data.updatedAt||'').localeCompare(a.data.updatedAt||''));
+  state.dashSessions = items;
+  state.dashLoading = false;
+  render();
+}
+
+async function deleteSession(key){
+  const shortKey = key.indexOf('sessions:')===0 ? key.slice('sessions:'.length) : key;
+  lsDelete(shortKey);
+  if(rtdb){ try{ await dbRemove(dbRef(rtdb, 'sessions/'+shortKey)); }catch(e){} }
+  loadAllSessions();
+}
+
+/* ============================= SCORING ============================= */
+function computeSkills(){
+  const r = state.results;
+  const skills = {};
+
+  // fine motor: carpentry order accuracy + manufacturing accuracy
+  const fmParts = [];
+  if(r.carpentry) fmParts.push(r.carpentry.orderAccuracy);
+  if(r.manufacturing) fmParts.push(r.manufacturing.accuracy);
+  if(fmParts.length) skills.fineMotor = Math.round(fmParts.reduce((a,b)=>a+b,0)/fmParts.length*100);
+
+  // planning: carpentry order + mechanical order
+  const plParts = [];
+  if(r.carpentry) plParts.push(r.carpentry.orderAccuracy);
+  if(r.mechanical) plParts.push(r.mechanical.orderAccuracy);
+  if(plParts.length) skills.planning = Math.round(plParts.reduce((a,b)=>a+b,0)/plParts.length*100);
+
+  // problem solving: inverse of error rate across carpentry+mechanical+manufacturing misses
+  const errParts = [];
+  if(r.carpentry) errParts.push(Math.max(0,1-(r.carpentry.errors/6)));
+  if(r.mechanical) errParts.push(Math.max(0,1-(r.mechanical.errors/6)));
+  if(r.manufacturing) errParts.push(Math.max(0,1-(r.manufacturing.missed/MANU_ITEMS.length)));
+  if(errParts.length) skills.problemSolving = Math.round(errParts.reduce((a,b)=>a+b,0)/errParts.length*100);
+
+  // attention: manufacturing defect detection + accuracy
+  if(r.manufacturing){
+    skills.attention = Math.round((0.7*r.manufacturing.defectDetectionRate + 0.3*r.manufacturing.accuracy)*100);
+  }
+
+  // logic: electronics accuracy + first try rate
+  if(r.electronics){
+    skills.logic = Math.round((0.7*r.electronics.accuracy + 0.3*r.electronics.firstTryRate)*100);
+  }
+
+  return skills;
+}
+
+function computeRecommendation(skills){
+  const entries = Object.entries(skills);
+  if(!entries.length) return null;
+  entries.sort((a,b)=>b[1]-a[1]);
+  const [topKey, topVal] = entries[0];
+  const second = entries[1] ? entries[1][1] : 0;
+  const gap = topVal - second;
+  let confidence = 'Low';
+  if(gap >= 15) confidence = 'High';
+  else if(gap >= 5) confidence = 'Medium';
+  return {track: TRACKS[topKey], key:topKey, score:topVal, confidence, entries};
+}
+
+function buildObservations(){
+  const r = state.results; const obs = [];
+  if(r.carpentry){
+    obs.push(`في ورشة النجارة: دقة ترتيب الخطوات ${Math.round(r.carpentry.orderAccuracy*100)}٪ خلال ${r.carpentry.timeSec} ثانية، بعدد ${r.carpentry.errors} محاولة تصحيح.`);
+  }
+  if(r.manufacturing){
+    obs.push(`في خط الإنتاج: دقة الفرز ${Math.round(r.manufacturing.accuracy*100)}٪، ونسبة اكتشاف القطع التالفة ${Math.round(r.manufacturing.defectDetectionRate*100)}٪.`);
+  }
+  if(r.mechanical){
+    obs.push(`في التجميع الميكانيكي: دقة التسلسل ${Math.round(r.mechanical.orderAccuracy*100)}٪ خلال ${r.mechanical.timeSec} ثانية، بعدد ${r.mechanical.errors} خطأ.`);
+  }
+  if(r.electronics){
+    obs.push(`في ورشة الإلكترونيات: دقة التوصيل ${Math.round(r.electronics.accuracy*100)}٪، ونسبة القرارات الصحيحة من أول محاولة ${Math.round(r.electronics.firstTryRate*100)}٪.`);
+  }
+  return obs;
+}
+
+/* ============================= RENDER: SHELL ============================= */
+function render(){
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+  app.appendChild(renderTopbar());
+  let body;
+  if(state.screen==='home') body = renderHome();
+  else if(state.screen==='setup') body = renderSetup();
+  else if(state.screen==='zoneMap') body = renderZoneMap();
+  else if(state.screen==='play') body = renderPlay();
+  else if(state.screen==='report') body = renderReport();
+  else if(state.screen==='dashboard') body = renderDashboard();
+  else if(state.screen==='dashboardGate') body = renderDashboardGate();
+  else if(state.screen==='detail') body = renderSessionDetail();
+  app.appendChild(body);
+}
+
+function renderTopbar(){
+  const bar = el('div','topbar');
+  const brand = el('div','brand');
+  brand.innerHTML = `<div class="badge">🏙️</div>
+    <div><h1>CraftSense</h1><span>مدينة الحرف الصناعية — نموذج تجريبي قابل للاستخدام</span></div>`;
+  bar.appendChild(brand);
+  const actions = el('div');
+  actions.style.display='flex'; actions.style.gap='8px';
+  const dashBtn = el('button','nav-btn ghost'); dashBtn.textContent='🔬 لوحة الباحث';
+  dashBtn.onclick=()=>{
+    stopManuTimer();
+    if(state.dashUnlocked){ goto('dashboard'); loadAllSessions(); }
+    else goto('dashboardGate');
+  };
+  actions.appendChild(dashBtn);
+  if(state.screen!=='home'){
+    const homeBtn = el('button','nav-btn ghost'); homeBtn.textContent='🏠 الرئيسية';
+    homeBtn.onclick=()=>{ stopManuTimer(); goto('home'); };
+    actions.appendChild(homeBtn);
+  }
+  bar.appendChild(actions);
+  return bar;
+}
+
+function el(tag, cls){ const e=document.createElement(tag); if(cls) e.className=cls; return e; }
+
+/* ============================= SCREEN: HOME ============================= */
+function renderHome(){
+  const wrap = el('div','card');
+  const hero = el('div','hero');
+  hero.innerHTML = `
+    <div style="font-size:44px;">🪚🏭🔧🔌</div>
+    <h2>رحلة اكتشاف الميول المهنية</h2>
+    <p>لعبة تفاعلية تحاكي أربعة أنشطة من القطاع الصناعي الثانوي — النجارة، التصنيع، التجميع الميكانيكي، والإلكترونيات — وتُحلَّل أداء الطفل أثناء اللعب لاستنباط مهاراته وتوجيهه نحو النشاط الاقتصادي الأنسب لميوله.</p>
+  `;
+  const actions = el('div','hero-actions');
+  const startBtn = el('button','btn-primary'); startBtn.textContent='🚀 ابدأ جلسة جديدة';
+  startBtn.onclick=()=>goto('setup');
+  actions.appendChild(startBtn);
+  hero.appendChild(actions);
+  wrap.appendChild(hero);
+
+  const note = el('div','pill-note');
+  note.style.marginTop='18px';
+  note.innerHTML = `ملاحظة بحثية: هذا نموذج أولي (prototype) للبايلوت. كل جلسات اللعب تُجمَع في مكان واحد تقدري توصليله من "لوحة الباحث" بكود دخول، ويُفضّل استخدام كود مستعار للطفل بدلًا من اسمه الحقيقي حفاظًا على الخصوصية.`;
+  wrap.appendChild(note);
+  return wrap;
+}
+
+/* ============================= SCREEN: SETUP ============================= */
+function renderSetup(){
+  const wrap = el('div','card');
+  wrap.innerHTML = `<h2 class="display" style="margin-top:0;">بيانات الجلسة</h2>`;
+  const codeField = el('div','field');
+  codeField.innerHTML = `<label>كود الطفل / اسم مستعار</label>`;
+  const codeInput = document.createElement('input');
+  codeInput.placeholder = 'مثال: C-014'; codeInput.id='code-input';
+  codeField.appendChild(codeInput);
+  const hint = el('div','hint'); hint.textContent='تجنّبي إدخال الاسم الحقيقي الكامل للحفاظ على خصوصية الطفل.';
+  codeField.appendChild(hint);
+
+  const ageField = el('div','field');
+  ageField.innerHTML = `<label>السن (9–14)</label>`;
+  const ageInput = document.createElement('input');
+  ageInput.type='number'; ageInput.min=9; ageInput.max=14; ageInput.placeholder='مثال: 11'; ageInput.id='age-input';
+  ageField.appendChild(ageInput);
+
+  wrap.appendChild(codeField);
+  wrap.appendChild(ageField);
+
+  const err = el('div'); err.style.color='var(--danger)'; err.style.fontSize='13px'; err.style.fontWeight='700'; err.id='setup-err';
+  wrap.appendChild(err);
+
+  const goBtn = el('button','btn-primary'); goBtn.textContent='التالي: اختيار الورشة ←';
+  goBtn.style.marginTop='10px';
+  goBtn.onclick=()=>{
+    const code = codeInput.value.trim();
+    const age = parseInt(ageInput.value,10);
+    if(!code){ err.textContent='من فضلك أدخلي كود الطفل.'; return; }
+    if(!age || age<9 || age>14){ err.textContent='من فضلك أدخلي سنًا صحيحًا بين 9 و14.'; return; }
+    state.session = {code, age, startedAt:new Date().toISOString(), id: Date.now()+'-'+Math.random().toString(36).slice(2,7)};
+    state.results = {carpentry:null, manufacturing:null, mechanical:null, electronics:null};
+    goto('zoneMap');
+  };
+  wrap.appendChild(goBtn);
+  return wrap;
+}
+
+/* ============================= SCREEN: ZONE MAP ============================= */
+function renderZoneMap(){
+  const wrap = el('div');
+  const head = el('div','card');
+  head.innerHTML = `<h2 style="margin:0 0 4px;">مدينة الحِرف — ${state.session.code} <span class="mono" style="font-size:12px;color:var(--ink-soft);">(${state.session.age} سنة)</span></h2>
+    <p style="color:var(--ink-soft);font-size:13.5px;margin:0;">العب أي عدد من الورش. كل ما زادت الورش المكتملة، زادت دقة التقرير النهائي.</p>`;
+  if(state.savingNote){
+    const note = el('div','pill-note'); note.style.marginTop='10px'; note.style.color='var(--success)'; note.textContent = state.savingNote;
+    head.appendChild(note);
+  }
+  if(state.saveError){
+    const note = el('div','pill-note'); note.style.marginTop='10px'; note.style.color='var(--danger)'; note.textContent = state.saveError;
+    head.appendChild(note);
+  }
+  wrap.appendChild(head);
+
+  const grid = el('div','zone-grid');
+  ZONES.forEach(z=>{
+    const done = !!state.results[z.id];
+    const p = el('button','zone-plaque '+z.cls);
+    p.innerHTML = `
+      ${done?'<div class="stamp">✓</div>':''}
+      <div class="icon">${z.icon}</div>
+      <div>
+        <h3>${z.name}</h3>
+        <p>${z.desc}</p>
+      </div>`;
+    p.onclick=()=>{ state.play={}; state.currentZone=z.id; state.savingNote=null; state.saveError=null; goto('play'); };
+    grid.appendChild(p);
+  });
+  const gridCard = el('div','card'); gridCard.appendChild(grid);
+  wrap.appendChild(gridCard);
+
+  const completedCount = Object.values(state.results).filter(Boolean).length;
+  const footer = el('div','card');
+  footer.style.textAlign='center';
+  const reportBtn = el('button', completedCount? 'btn-primary':'btn-secondary');
+  reportBtn.textContent = completedCount? `📊 عرض التقرير (${completedCount}/4 ورش)` : 'العب ورشة واحدة على الأقل لعرض التقرير';
+  reportBtn.disabled = !completedCount;
+  if(!completedCount) reportBtn.style.opacity='.5';
+  reportBtn.onclick=()=>{ if(completedCount){ saveSession(); goto('report'); } };
+  footer.appendChild(reportBtn);
+  wrap.appendChild(footer);
+  return wrap;
+}
+
+/* ============================= SCREEN: PLAY (router) ============================= */
+function renderPlay(){
+  if(state.currentZone==='carpentry') return renderOrderingZone({
+    zoneId:'carpentry', title:'ورشة النجارة', color:'carpentry',
+    instructions:'اضغطي على قطعة ثم اضغطي على الخانة المناسبة لترتيب خطوات تصنيع القطعة الخشبية من البداية للنهاية.',
+    steps:CARPENTRY_STEPS, order:CARPENTRY_ORDER
+  });
+  if(state.currentZone==='mechanical') return renderOrderingZone({
+    zoneId:'mechanical', title:'ورشة التجميع الميكانيكي', color:'mechanical',
+    instructions:'رتّبي خطوات تجميع القطعة الميكانيكية بالضغط على كل خطوة ثم على الخانة الصحيحة.',
+    steps:MECH_STEPS, order:MECH_ORDER
+  });
+  if(state.currentZone==='manufacturing') return renderManufacturingZone();
+  if(state.currentZone==='electronics') return renderElectronicsZone();
+  return el('div','card');
+}
+
+/* ---- generic ordering mini-game (carpentry & mechanical) ---- */
+function renderOrderingZone(cfg){
+  if(!state.play.slots){
+    state.play.slots = new Array(cfg.order.length).fill(null);
+    state.play.selectedChip = null;
+    state.play.errors = 0;
+    state.play.startTime = Date.now();
+    state.play.shuffled = [...cfg.steps].sort(()=>Math.random()-0.5);
+  }
+  const wrap = el('div','card');
+  const header = el('div','zone-header');
+  header.innerHTML = `<h2>${cfg.icon||''} ${cfg.title}</h2>`;
+  wrap.appendChild(header);
+
+  const instr = el('div','instructions'); instr.textContent = cfg.instructions;
+  wrap.appendChild(instr);
+
+  const chipRow = el('div','chip-row');
+  state.play.shuffled.forEach(step=>{
+    const placed = state.play.slots.includes(step.id);
+    const chip = el('button','chip'+(placed?' placed':'')+(state.play.selectedChip===step.id?' selected':''));
+    chip.innerHTML = `<span>${step.icon}</span><span>${step.label}</span>`;
+    chip.disabled = placed;
+    chip.onclick=()=>{ state.play.selectedChip = step.id; render(); };
+    chipRow.appendChild(chip);
+  });
+  wrap.appendChild(chipRow);
+
+  const slotRow = el('div','slot-row');
+  state.play.slots.forEach((val,i)=>{
+    const sw = el('div','slot-wrap');
+    const badge = el('div','badge-num'); badge.textContent = i+1;
+    sw.appendChild(badge);
+    const slot = el('div','slot'+(val?' filled':''));
+    if(val){
+      const stepObj = cfg.steps.find(s=>s.id===val);
+      slot.innerHTML = `${stepObj.icon} ${stepObj.label}`;
+    } else {
+      slot.textContent = 'اضغطي هنا بعد اختيار قطعة';
+    }
+    slot.onclick=()=>{
+      if(val){ // clear slot
+        state.play.slots[i] = null;
+      } else if(state.play.selectedChip){
+        // if chip already placed elsewhere, this shouldn't happen since disabled
+        state.play.slots[i] = state.play.selectedChip;
+        state.play.selectedChip = null;
+        // detect wrong placement in real-time as an "error / correction" signal
+      }
+      render();
+    };
+    sw.appendChild(slot);
+    slotRow.appendChild(sw);
+  });
+  wrap.appendChild(slotRow);
+
+  const allFilled = state.play.slots.every(v=>v);
+  const confirmRow = el('div','confirm-row');
+  const confirmBtn = el('button', allFilled?'btn-primary':'btn-secondary');
+  confirmBtn.textContent='✅ تأكيد الترتيب';
+  confirmBtn.disabled = !allFilled;
+  if(!allFilled) confirmBtn.style.opacity='.5';
+  confirmBtn.onclick=async ()=>{
+    let correct = 0;
+    state.play.slots.forEach((val,i)=>{ if(val===cfg.order[i]) correct++; });
+    const orderAccuracy = correct/cfg.order.length;
+    if(orderAccuracy<1) state.play.errors++;
+    const timeSec = Math.max(1, Math.round((Date.now()-state.play.startTime)/1000));
+    state.results[cfg.zoneId] = {orderAccuracy, errors:state.play.errors, timeSec};
+    state.play = {};
+    state.savingNote = 'جارِ الحفظ...';
+    goto('zoneMap');
+    const ok = await saveSession();
+    state.savingNote = ok? 'تم حفظ الجلسة ✅' : null;
+    render();
+  };
+  const resetBtn = el('button','btn-secondary'); resetBtn.textContent='↺ إعادة الترتيب';
+  resetBtn.onclick=()=>{ state.play.errors = (state.play.errors||0)+1; state.play.slots = new Array(cfg.order.length).fill(null); render(); };
+  confirmRow.appendChild(confirmBtn);
+  confirmRow.appendChild(resetBtn);
+  wrap.appendChild(confirmRow);
+
+  const cancelBtn = el('button','nav-btn ghost'); cancelBtn.textContent='← رجوع لخريطة المدينة'; cancelBtn.style.marginTop='16px';
+  cancelBtn.onclick=()=>{ state.play={}; goto('zoneMap'); };
+  wrap.appendChild(cancelBtn);
+  return wrap;
+}
+
+/* ---- manufacturing timed sorting mini-game ---- */
+function renderManufacturingZone(){
+  if(state.play.index===undefined){
+    state.play.index = 0;
+    state.play.order = [...MANU_ITEMS].sort(()=>Math.random()-0.5);
+    state.play.correct = 0;
+    state.play.defectsTotal = MANU_ITEMS.filter(i=>i.defective).length;
+    state.play.defectsCaught = 0;
+    state.play.missed = 0;
+    state.play.itemStart = Date.now();
+    state.play.reactionTimes = [];
+    state.play.timeLeft = 4.0;
+    state.play.feedback = null;
+  }
+
+  const wrap = el('div','card');
+  const header = el('div','zone-header');
+  header.innerHTML = `<h2>🏭 خط الإنتاج</h2><div class="timer-pill">القطعة ${Math.min(state.play.index+1, MANU_ITEMS.length)} / ${MANU_ITEMS.length}</div>`;
+  wrap.appendChild(header);
+  const instr = el('div','instructions'); instr.textContent='قطع تمر على الخط الناقل بسرعة — افرزي كل قطعة إلى الصندوق الصحيح (خشب / معدن) قبل انتهاء الوقت، وأرسلي القطع التالفة ⚠️ إلى صندوق الرفض.';
+  wrap.appendChild(instr);
+
+  if(state.play.index >= MANU_ITEMS.length){
+    const accuracy = state.play.correct/MANU_ITEMS.length;
+    const defectDetectionRate = state.play.defectsTotal? state.play.defectsCaught/state.play.defectsTotal : 1;
+    const avgReactionMs = state.play.reactionTimes.length? Math.round(state.play.reactionTimes.reduce((a,b)=>a+b,0)/state.play.reactionTimes.length) : 0;
+    state.results.manufacturing = {accuracy, defectDetectionRate, avgReactionMs, missed:state.play.missed};
+    if(!state.play.savedManu){
+      state.play.savedManu = true;
+      saveSession().then(ok=>{ state.savingNote = ok? 'تم حفظ الجلسة ✅' : null; render(); });
+    }
+    const done = el('div');
+    done.innerHTML = `<div style="text-align:center;padding:20px 0;">
+      <div style="font-size:40px;">🎉</div>
+      <h3>انتهت المناوبة!</h3>
+      <p style="color:var(--ink-soft);">دقة الفرز: ${Math.round(accuracy*100)}٪ — اكتشاف التالف: ${Math.round(defectDetectionRate*100)}٪</p>
+    </div>`;
+    const backBtn = el('button','btn-primary'); backBtn.textContent='العودة لخريطة المدينة';
+    backBtn.style.display='block'; backBtn.style.margin='0 auto';
+    backBtn.onclick=()=>{ state.play={}; goto('zoneMap'); };
+    done.appendChild(backBtn);
+    wrap.appendChild(done);
+    return wrap;
+  }
+
+  const item = state.play.order[state.play.index];
+  const belt = el('div','belt');
+  belt.innerHTML = `<span class="item-icon">${item.icon}${item.icon2||''}</span>
+    <div class="item-label">${item.label}</div>
+    <div class="countdown-track"><div class="countdown-fill" id="cdfill" style="width:100%;"></div></div>`;
+  wrap.appendChild(belt);
+
+  const bins = el('div','bins');
+  const binDefs = [{id:'wood',label:'🪵 صندوق الخشب'},{id:'metal',label:'🧲 صندوق المعدن'},{id:'reject',label:'⚠️ صندوق الرفض'}];
+  binDefs.forEach(b=>{
+    const bin = el('button','bin'+(b.id==='reject'?' reject':''));
+    bin.textContent = b.label;
+    bin.onclick=()=>handleManuAnswer(b.id, item);
+    bins.appendChild(bin);
+  });
+  wrap.appendChild(bins);
+
+  const fb = el('div','feedback-flash'+(state.play.feedback? (' '+state.play.feedback.type):''));
+  fb.textContent = state.play.feedback? state.play.feedback.text : '\u00A0';
+  wrap.appendChild(fb);
+
+  const cancelBtn = el('button','nav-btn ghost'); cancelBtn.textContent='← إنهاء المناوبة والرجوع'; cancelBtn.style.marginTop='16px';
+  cancelBtn.onclick=()=>{ stopManuTimer(); state.play={}; goto('zoneMap'); };
+  wrap.appendChild(cancelBtn);
+
+  // countdown timer
+  clearInterval(state.play.timerId);
+  const startedAt = Date.now();
+  const duration = 4000;
+  state.play.timerId = setInterval(()=>{
+    const elapsed = Date.now()-startedAt;
+    const pct = Math.max(0, 100 - (elapsed/duration*100));
+    const fillEl = document.getElementById('cdfill');
+    if(fillEl) fillEl.style.width = pct+'%';
+    if(elapsed >= duration){
+      clearInterval(state.play.timerId);
+      if(state.screen==='play' && state.play.index < MANU_ITEMS.length){
+        state.play.missed++;
+        state.play.reactionTimes.push(4000);
+        state.play.feedback = {type:'bad', text:'⏱️ انتهى الوقت — انتقلي للقطعة التالية'};
+        state.play.index++;
+        state.play.itemStart = Date.now();
+        render();
+      }
+    }
+  }, 100);
+
+  return wrap;
+}
+
+function handleManuAnswer(binId, item){
+  if(state.play.timerId) clearInterval(state.play.timerId);
+  const reaction = Date.now()-state.play.itemStart;
+  state.play.reactionTimes.push(reaction);
+  const correct = binId === item.bin;
+  if(correct){
+    state.play.correct++;
+    if(item.defective) state.play.defectsCaught++;
+    state.play.feedback = {type:'ok', text:'✅ إجابة صحيحة!'};
+  } else {
+    state.play.feedback = {type:'bad', text:'❌ غير صحيح'};
+  }
+  state.play.index++;
+  state.play.itemStart = Date.now();
+  render();
+}
+
+/* ---- electronics matching mini-game ---- */
+function renderElectronicsZone(){
+  if(!state.play.matches){
+    state.play.matches = {}; // componentId -> true if solved
+    state.play.selectedComp = null;
+    state.play.terminals = [...ELEC_COMPONENTS].sort(()=>Math.random()-0.5);
+    state.play.attempts = 0;
+    state.play.firstTryCorrect = 0;
+    state.play.startTime = Date.now();
+    state.play.triedOnce = {};
+  }
+  const wrap = el('div','card');
+  const header = el('div','zone-header'); header.innerHTML='<h2>🔌 ورشة الإلكترونيات</h2>';
+  wrap.appendChild(header);
+  const instr = el('div','instructions'); instr.textContent='اضغطي على المكوّن الإلكتروني ثم اضغطي على الطرف اللوني الصحيح المطابق له لإتمام التوصيل.';
+  wrap.appendChild(instr);
+
+  const cols = el('div','match-cols');
+  const compCol = el('div','match-col');
+  ELEC_COMPONENTS.forEach(c=>{
+    const solved = !!state.play.matches[c.id];
+    const item = el('div','match-item'+(solved?' done':'')+(state.play.selectedComp===c.id?' selected':''));
+    item.innerHTML = `<span>${c.icon}</span><span>${c.label}</span>`;
+    item.onclick=()=>{ if(!solved){ state.play.selectedComp=c.id; render(); } };
+    compCol.appendChild(item);
+  });
+  const termCol = el('div','match-col');
+  state.play.terminals.forEach(c=>{
+    const solved = !!state.play.matches[c.id];
+    const item = el('div','match-item'+(solved?' done':''));
+    item.innerHTML = `<span class="swatch" style="background:${c.color}"></span><span>${c.colorName}</span>`;
+    item.onclick=()=>{
+      if(solved || !state.play.selectedComp) return;
+      state.play.attempts++;
+      const compId = state.play.selectedComp;
+      const isFirstTry = !state.play.triedOnce[compId];
+      state.play.triedOnce[compId] = true;
+      if(compId === c.id){
+        state.play.matches[compId] = true;
+        if(isFirstTry) state.play.firstTryCorrect++;
+      }
+      state.play.selectedComp = null;
+      render();
+    };
+    termCol.appendChild(item);
+  });
+  cols.appendChild(compCol); cols.appendChild(termCol);
+  wrap.appendChild(cols);
+
+  const allDone = ELEC_COMPONENTS.every(c=>state.play.matches[c.id]);
+  if(allDone){
+    const accuracy = state.play.firstTryCorrect / ELEC_COMPONENTS.length; // rough proxy, refined below
+    const timeSec = Math.max(1, Math.round((Date.now()-state.play.startTime)/1000));
+    const realAccuracy = ELEC_COMPONENTS.length/Math.max(state.play.attempts, ELEC_COMPONENTS.length);
+    const firstTryRate = state.play.firstTryCorrect/ELEC_COMPONENTS.length;
+    state.results.electronics = {accuracy: realAccuracy, firstTryRate, timeSec};
+    if(!state.play.savedElec){
+      state.play.savedElec = true;
+      saveSession().then(ok=>{ state.savingNote = ok? 'تم حفظ الجلسة ✅' : null; render(); });
+    }
+    const done = el('div'); done.style.textAlign='center'; done.style.marginTop='18px';
+    done.innerHTML = `<div style="font-size:36px;">⚡</div><p style="color:var(--ink-soft);">تم توصيل كل المكونات! دقة أول محاولة: ${Math.round(firstTryRate*100)}٪</p>`;
+    const backBtn = el('button','btn-primary'); backBtn.textContent='العودة لخريطة المدينة';
+    backBtn.onclick=()=>{ state.play={}; goto('zoneMap'); };
+    done.appendChild(backBtn);
+    wrap.appendChild(done);
+  } else {
+    const cancelBtn = el('button','nav-btn ghost'); cancelBtn.textContent='← رجوع لخريطة المدينة'; cancelBtn.style.marginTop='16px';
+    cancelBtn.onclick=()=>{ state.play={}; goto('zoneMap'); };
+    wrap.appendChild(cancelBtn);
+  }
+  return wrap;
+}
+
+/* ============================= SHARED REPORT BUILDER ============================= */
+function buildReportCards(results, meta){
+  const cards = [];
+  const completedZones = ZONES.filter(z=>results[z.id]);
+  const savedResults = state.results; state.results = results; // temporarily swap for compute helpers
+  const skills = computeSkills();
+  const rec = computeRecommendation(skills);
+  const obs = buildObservations();
+  state.results = savedResults;
+
+  const card1 = el('div','card');
+  card1.innerHTML = `<h2 style="margin-top:0;">📋 تقرير الأداء — ${escapeHtml(meta.code)}</h2>
+    <p style="color:var(--ink-soft);font-size:13px;">${meta.age? 'السن: '+meta.age+' سنة — ':''}بناءً على ${completedZones.length} من 4 ورش مكتملة</p>`;
+  const stampRow = el('div','stamp-row');
+  ZONES.forEach(z=>{
+    const on = !!results[z.id];
+    const b = el('div','stamp-badge '+(on?('on '+z.id):'off'));
+    b.innerHTML = `${z.icon}<span>${z.name}</span>`;
+    stampRow.appendChild(b);
+  });
+  card1.appendChild(stampRow);
+
+  if(rec){
+    const recCard = el('div','rec-card');
+    recCard.innerHTML = `
+      <div class="icon">${rec.track.icon}</div>
+      <h3>${rec.track.name}</h3>
+      <p style="color:var(--ink-soft);font-size:14px;max-width:460px;margin:6px auto;">${rec.track.desc}</p>
+      <span class="confidence conf-${rec.confidence}">مستوى الثقة: ${rec.confidence==='High'?'مرتفع':rec.confidence==='Medium'?'متوسط':'منخفض'}</span>
+    `;
+    card1.appendChild(recCard);
+  } else {
+    const note = el('div','pill-note'); note.textContent='أكملي ورشة واحدة على الأقل لعرض التوصية.';
+    card1.appendChild(note);
+  }
+  cards.push(card1);
+
+  if(Object.keys(skills).length){
+    const card2 = el('div','card');
+    card2.innerHTML = `<h3 style="margin-top:0;">📊 الملف المهاري التفصيلي (للباحث)</h3>`;
+    const bars = el('div','skill-bars');
+    const labels = {fineMotor:'الدقة اليدوية', planning:'التخطيط والتسلسل', problemSolving:'حل المشكلات', attention:'الانتباه للتفاصيل', logic:'التفكير المنطقي'};
+    const colors = {fineMotor:'var(--carpentry)', planning:'var(--mechanical)', problemSolving:'#a3701a', attention:'var(--manufacturing)', logic:'var(--electronics)'};
+    Object.entries(skills).forEach(([k,v])=>{
+      const row = el('div','skill-bar-row');
+      row.innerHTML = `<div class="label">${labels[k]}</div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" style="width:${v}%;background:${colors[k]};"></div></div>
+        <div class="val mono">${v}٪</div>`;
+      bars.appendChild(row);
+    });
+    card2.appendChild(bars);
+
+    if(obs.length){
+      const h4 = el('h4'); h4.textContent='ملاحظات مبنية على الأداء الفعلي:'; h4.style.marginBottom='6px';
+      card2.appendChild(h4);
+      const ul = el('ul','obs-list');
+      obs.forEach(o=>{ const li = document.createElement('li'); li.textContent=o; ul.appendChild(li); });
+      card2.appendChild(ul);
+    }
+    cards.push(card2);
+  }
+  return cards;
+}
+
+/* ============================= SCREEN: REPORT (live session) ============================= */
+function renderReport(){
+  const wrap = el('div');
+  buildReportCards(state.results, {code:state.session.code, age:state.session.age}).forEach(c=>wrap.appendChild(c));
+
+  const dlCard = el('div','card'); dlCard.style.textAlign='center';
+  const dlBtn = el('button','nav-btn'); dlBtn.textContent='⬇️ تنزيل نتيجتي (لإرسالها للباحث)';
+  dlBtn.onclick=()=>downloadSessionFile();
+  dlCard.appendChild(dlBtn);
+  const dlHint = el('p'); dlHint.style.fontSize='12px'; dlHint.style.color='var(--ink-soft)'; dlHint.style.marginTop='8px';
+  dlHint.textContent='الطريقة المضمونة لتوصيل بياناتك للباحث مهما كان الجهاز أو الاتصال — نزّلي الملف وابعتيه.';
+  dlCard.appendChild(dlHint);
+  wrap.appendChild(dlCard);
+
+  const footer = el('div','footer-nav');
+  const backBtn = el('button','btn-secondary'); backBtn.textContent='← خريطة المدينة';
+  backBtn.onclick=()=>goto('zoneMap');
+  const newBtn = el('button','btn-primary'); newBtn.textContent='جلسة جديدة 🔁';
+  newBtn.onclick=()=>{ state.session=null; state.results={carpentry:null,manufacturing:null,mechanical:null,electronics:null}; goto('setup'); };
+  footer.appendChild(backBtn); footer.appendChild(newBtn);
+  wrap.appendChild(footer);
+  saveSession().then(()=>render());
+  return wrap;
+}
+
+function downloadSessionFile(){
+  if(!state.session) return;
+  const record = {
+    id: state.session.id,
+    code: state.session.code,
+    age: state.session.age,
+    startedAt: state.session.startedAt,
+    updatedAt: new Date().toISOString(),
+    results: state.results
+  };
+  const blob = new Blob([JSON.stringify(record, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'craftsense_session_'+state.session.code+'.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+/* ============================= SCREEN: SESSION DETAIL (from dashboard) ============================= */
+function renderSessionDetail(){
+  if(!state.dashUnlocked){ goto('dashboardGate'); return el('div','card'); }
+  const wrap = el('div');
+  const found = (state.dashSessions||[]).find(s=>s.key===state.detailKey);
+  if(!found){
+    const empty = el('div','card');
+    empty.innerHTML = `<div class="empty-state"><span class="icon">⚠️</span>تعذر العثور على هذه الجلسة.</div>`;
+    wrap.appendChild(empty);
+  } else {
+    buildReportCards(found.data.results||{}, {code:found.data.code, age:found.data.age}).forEach(c=>wrap.appendChild(c));
+  }
+  const footer = el('div','footer-nav');
+  const backBtn = el('button','btn-secondary'); backBtn.textContent='← لوحة الباحث';
+  backBtn.onclick=()=>goto('dashboard');
+  footer.appendChild(backBtn);
+  wrap.appendChild(footer);
+  return wrap;
+}
+
+/* ============================= SCREEN: DASHBOARD GATE ============================= */
+function renderDashboardGate(){
+  const wrap = el('div','card');
+  wrap.innerHTML = `<h2 style="margin-top:0;">🔒 دخول الباحث</h2>
+    <p style="color:var(--ink-soft);font-size:13.5px;">هذه المنطقة تعرض بيانات كل الأطفال اللي جرّبوا اللعبة. أدخلي كود الدخول الخاص بالباحث.</p>`;
+  const field = el('div','field');
+  field.innerHTML = `<label>كود الدخول</label>`;
+  const input = document.createElement('input');
+  input.type='password'; input.placeholder='••••'; input.id='pin-input';
+  field.appendChild(input);
+  wrap.appendChild(field);
+  const err = el('div'); err.style.color='var(--danger)'; err.style.fontSize='13px'; err.style.fontWeight='700'; err.id='pin-err';
+  wrap.appendChild(err);
+  const goBtn = el('button','btn-primary'); goBtn.textContent='دخول';
+  goBtn.style.marginTop='8px';
+  goBtn.onclick=()=>{
+    if(input.value === RESEARCHER_PIN){
+      state.dashUnlocked = true;
+      goto('dashboard'); loadAllSessions();
+    } else {
+      err.textContent = 'الكود غير صحيح.';
+    }
+  };
+  input.addEventListener('keydown', e=>{ if(e.key==='Enter') goBtn.click(); });
+  wrap.appendChild(goBtn);
+  return wrap;
+}
+
+/* ============================= SCREEN: DASHBOARD ============================= */
+function renderDashboard(){
+  const wrap = el('div','card');
+  const toolbar = el('div','toolbar');
+  toolbar.innerHTML = `<h2 style="margin:0;">🔬 لوحة الباحث — جلسات البايلوت</h2>`;
+  const exportBtn = el('button','nav-btn'); exportBtn.textContent='⬇️ تصدير CSV';
+  exportBtn.onclick=exportCSV;
+  toolbar.appendChild(exportBtn);
+  wrap.appendChild(toolbar);
+
+  const note = el('div','pill-note');
+  note.style.marginBottom='16px';
+  note.textContent='البيانات مخزّنة في مساحة مشتركة يصل إليها أي شخص يعرف كود الدخول — ده حماية بسيطة مش تشفير كامل، فلو البايلوت فيه بيانات حساسة استخدمي أكواد مستعارة للأطفال بدل أسمائهم الحقيقية، وغيّري كود الدخول من داخل الملف.';
+  wrap.appendChild(note);
+
+  if(state.dashLoading){
+    const loading = el('div','loading'); loading.textContent='جارِ تحميل الجلسات...';
+    wrap.appendChild(loading);
+    return wrap;
+  }
+
+  if(!state.dashSessions || state.dashSessions.length===0){
+    const empty = el('div','empty-state');
+    empty.innerHTML = `<span class="icon">🗂️</span>لا توجد جلسات محفوظة بعد.<br>ابدأي جلسة جديدة من الرئيسية.`;
+    wrap.appendChild(empty);
+    return wrap;
+  }
+
+  const table = document.createElement('table');
+  table.innerHTML = `<thead><tr>
+    <th>الكود</th><th>السن</th><th>الورش المكتملة</th><th>التوصية</th><th>الثقة</th><th>التاريخ</th><th></th>
+  </tr></thead>`;
+  const tbody = document.createElement('tbody');
+  state.dashSessions.forEach(({key,data})=>{
+    const completed = Object.values(data.results||{}).filter(Boolean).length;
+    const skills = computeSkillsFrom(data.results);
+    const rec = computeRecommendation(skills);
+    const tr = document.createElement('tr');
+    tr.style.cursor='pointer';
+    tr.innerHTML = `
+      <td>${escapeHtml(data.code||'')}</td>
+      <td>${data.age||''}</td>
+      <td>${completed}/4</td>
+      <td>${rec? rec.track.icon+' '+rec.track.name : '—'}</td>
+      <td>${rec? (rec.confidence==='High'?'مرتفع':rec.confidence==='Medium'?'متوسط':'منخفض') : '—'}</td>
+      <td class="mono" style="font-size:11px;">${(data.updatedAt||'').slice(0,10)}</td>
+    `;
+    tr.onclick=()=>{ state.detailKey = key; goto('detail'); };
+    const actionTd = document.createElement('td');
+    const viewBtn = el('button','icon-btn'); viewBtn.textContent='👁️'; viewBtn.title='عرض التقرير الكامل';
+    viewBtn.onclick=(e)=>{ e.stopPropagation(); state.detailKey = key; goto('detail'); };
+    const delBtn = el('button','icon-btn'); delBtn.textContent='🗑️'; delBtn.title='حذف';
+    delBtn.onclick=(e)=>{ e.stopPropagation(); if(confirm('حذف هذه الجلسة نهائيًا؟')) deleteSession(key); };
+    const rowActions = el('div','row-actions');
+    rowActions.appendChild(viewBtn); rowActions.appendChild(delBtn);
+    actionTd.appendChild(rowActions);
+    tr.appendChild(actionTd);
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  wrap.appendChild(table);
+  return wrap;
+}
+
+function computeSkillsFrom(results){
+  const saved = state.results; state.results = results||{};
+  const s = computeSkills();
+  state.results = saved;
+  return s;
+}
+
+function escapeHtml(str){
+  const d = document.createElement('div'); d.textContent = str; return d.innerHTML;
+}
+
+function exportCSV(){
+  if(!state.dashSessions || !state.dashSessions.length) return;
+  const rows = [['الكود','السن','الورش المكتملة','التوصية','الثقة','تاريخ التحديث']];
+  state.dashSessions.forEach(({data})=>{
+    const completed = Object.values(data.results||{}).filter(Boolean).length;
+    const skills = computeSkillsFrom(data.results);
+    const rec = computeRecommendation(skills);
+    rows.push([data.code, data.age, completed+'/4', rec?rec.track.name:'', rec?rec.confidence:'', (data.updatedAt||'').slice(0,10)]);
+  });
+  const csv = rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'craftsense_pilot_sessions.csv';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+/* ============================= INIT ============================= */
+render();
+</script>
+</body>
+</html>
